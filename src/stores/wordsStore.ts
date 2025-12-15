@@ -10,6 +10,7 @@ type WordsStoreType = {
   gameState: GameStateType;
   correctWord: string;
   availableWords: string[];
+  hasDiacritics?: boolean;
 };
 
 type WordsStoreActions = {
@@ -19,6 +20,7 @@ type WordsStoreActions = {
   setGameState: (gameState: GameStateType) => void;
   setCorrectWord: (word: string) => void;
   resetGame: () => void;
+  setHasDiacritics: (hasDiacritics: boolean) => void;
 };
 
 const initialState: WordsStoreType = {
@@ -28,6 +30,7 @@ const initialState: WordsStoreType = {
   gameState: 'default',
   correctWord: '',
   availableWords: wordsFile.all_words,
+  hasDiacritics: true,
 };
 
 export const useWordsStore = create<WordsStoreType & WordsStoreActions>()(
@@ -39,5 +42,7 @@ export const useWordsStore = create<WordsStoreType & WordsStoreActions>()(
     setGameState: (gameState: GameStateType) => set({ gameState }),
     setCorrectWord: (word: string) => set({ correctWord: word }),
     resetGame: () => set(initialState),
-  })
+    setHasDiacritics: (hasDiacritics: boolean) =>
+      set({ hasDiacritics: hasDiacritics }),
+  }),
 );

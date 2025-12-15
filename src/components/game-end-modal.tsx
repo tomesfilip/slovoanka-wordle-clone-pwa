@@ -59,9 +59,20 @@ const GameEndModal = () => {
             textAlign: 'center',
             color: 'var(--letter-text-active)',
           }}>
-          The word was:{' '}
+          Hádané slovo bolo:{' '}
           <span style={{ fontWeight: 'bold' }}>{correctWord}</span>
         </p>
+        <a
+          style={{
+            fontSize: 14,
+            color: 'var(--letter-text-active)',
+            textDecoration: 'underline',
+          }}
+          href={`https://slovnik.aktuality.sk/pravopis/kratky-slovnik/?q=${correctWord.toLowerCase()}`}
+          target="_blank"
+          rel="noopener noreferrer">
+          čo to znamená?
+        </a>
         <button
           style={{
             backgroundColor: 'var(--letterBackgroundCorrect)',

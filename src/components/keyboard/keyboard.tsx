@@ -5,6 +5,7 @@ import {
   THIRD_ROW,
 } from '../../lib/constants/game';
 import { useWordsStore } from '../../stores/wordsStore';
+import { normalizeText } from '../../utils/normalizeText';
 import KeyBackspace from './key-backspace';
 import KeyButton from './key-button';
 import KeyEnter from './key-enter';
@@ -21,6 +22,7 @@ const KeyboardRow = ({ letters, hasEnter, hasBackspace }: KeyboardRowProps) => {
 
   const guessedWords = useWordsStore((state) => state.guessedWords);
   const correctWord = useWordsStore((state) => state.correctWord);
+  const hasDiacritics = useWordsStore((state) => state.hasDiacritics);
 
   const handleAddLetter = (letter?: string) => {
     if (!letter) return;
@@ -29,14 +31,18 @@ const KeyboardRow = ({ letters, hasEnter, hasBackspace }: KeyboardRowProps) => {
   };
 
   const getKeyState = (letter: string) => {
-    const allGuessedLetters = guessedWords.join('');
+    const compareLetter = hasDiacritics ? letter : normalizeText(letter);
+    const compareGuessedWords = hasDiacritics ? guessedWords : guessedWords.map(normalizeText);
+    const compareCorrectWord = hasDiacritics ? correctWord : normalizeText(correctWord);
+    const allGuessedLetters = compareGuessedWords.join('');
 
-    if (!allGuessedLetters.includes(letter)) return 'default';
-    if (!correctWord.includes(letter)) return 'incorrect';
+    if (!allGuessedLetters.includes(compareLetter)) return 'default';
+    if (!compareCorrectWord.includes(compareLetter)) return 'incorrect';
 
-    for (const word of guessedWords) {
+    for (let wordIndex = 0; wordIndex < compareGuessedWords.length; wordIndex++) {
+      const word = compareGuessedWords[wordIndex];
       for (let i = 0; i < word.length; i++) {
-        if (word[i] === letter && correctWord[i] === letter) {
+        if (word[i] === compareLetter && compareCorrectWord[i] === compareLetter) {
           return 'correct';
         }
       }
@@ -63,12 +69,16 @@ const KeyboardRow = ({ letters, hasEnter, hasBackspace }: KeyboardRowProps) => {
 };
 
 const Keyboard = () => {
+  const hasDiacritics = useWordsStore((state) => state.hasDiacritics);
+
   return (
     <div
       style={{
         height: 'auto',
+        width: '100%',
       }}>
-      <KeyboardRow letters={DIACRITICS_ROW} />
+      {hasDiacritics && <KeyboardRow letters={DIACRITICS_ROW} />}
+
       <KeyboardRow letters={FIRST_ROW} />
       <KeyboardRow letters={SECOND_ROW} />
       <KeyboardRow letters={THIRD_ROW} hasEnter hasBackspace />

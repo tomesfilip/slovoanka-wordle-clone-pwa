@@ -42,7 +42,7 @@ const Letter = ({ state, letter }: LetterProps) => {
             textAlign: 'center',
             color: colorText,
             fontSize: 24,
-            lineHeight: 28,
+            lineHeight: '28px',
             fontWeight: 'bold',
           }}>
           {letter}

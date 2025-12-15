@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { MAX_TRIES, MAX_WORD_LENGTH } from '../../lib/constants/game';
 import { useWordsStore } from '../../stores/wordsStore';
+import { normalizeText } from '../../utils/normalizeText';
 import KeyButton from './key-button';
 
 const KeyEnter = () => {
@@ -19,15 +20,20 @@ const KeyEnter = () => {
   const setGuessedWords = useWordsStore((state) => state.setGuessedWords);
 
   const availableWords = useWordsStore((state) => state.availableWords);
+  const hasDiacritics = useWordsStore((state) => state.hasDiacritics);
 
   const handleEnter = () => {
     if (currentWord.length !== MAX_WORD_LENGTH) {
       return;
     }
 
-    if (
-      !availableWords.some((w) => w.toUpperCase() === currentWord.toUpperCase())
-    ) {
+    const isValidWord = hasDiacritics
+      ? availableWords.some((w) => w.toUpperCase() === currentWord.toUpperCase())
+      : availableWords.some((w) => 
+          normalizeText(w.toUpperCase()) === normalizeText(currentWord.toUpperCase())
+        );
+
+    if (!isValidWord) {
       toast.error('Slovo nie je platné');
       return;
     }
@@ -36,7 +42,11 @@ const KeyEnter = () => {
     incrementTries();
     setCurrentWord('');
 
-    if (currentWord === correctWord) {
+    const isCorrect = hasDiacritics
+      ? currentWord === correctWord
+      : normalizeText(currentWord) === normalizeText(correctWord);
+
+    if (isCorrect) {
       setGameState('won');
       return;
     }

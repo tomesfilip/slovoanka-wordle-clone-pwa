@@ -1,20 +1,32 @@
 import { useEffect, useState } from 'react';
-
-type ChangeEvent = React.ChangeEvent<HTMLInputElement>;
+import { useSystemTheme } from './use-system-theme';
 
 type Theme = 'dark' | 'light';
 
-type useThemeReturn = [string, (e: ChangeEvent) => void];
+type useThemeReturn = [Theme, () => void];
 
-export const useTheme = (initTheme: Theme): useThemeReturn => {
-  const [theme, setTheme] = useState<Theme>(initTheme);
+export const useTheme = (): useThemeReturn => {
+  const systemTheme = useSystemTheme() as Theme;
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = localStorage.getItem('theme');
+    return (saved as Theme) || systemTheme;
+  });
 
-  const handleChange = (e: ChangeEvent) =>
-    setTheme(e.target.checked ? 'dark' : 'light');
+  const toggleTheme = () => {
+    const newTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(newTheme);
+    localStorage.setItem('theme', newTheme);
+  };
 
   useEffect(() => {
     document.body.setAttribute('data-theme', theme);
   }, [theme]);
 
-  return [theme, handleChange];
+  useEffect(() => {
+    if (!localStorage.getItem('theme')) {
+      setTheme(systemTheme);
+    }
+  }, [systemTheme]);
+
+  return [theme, toggleTheme];
 };

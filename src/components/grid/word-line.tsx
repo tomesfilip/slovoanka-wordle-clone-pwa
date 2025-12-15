@@ -1,4 +1,5 @@
 import { useWordsStore } from '../../stores/wordsStore';
+import { normalizeText } from '../../utils/normalizeText';
 import Letter from './letter';
 
 interface Props {
@@ -8,24 +9,31 @@ interface Props {
 
 const WordLine = ({ word, isWriting }: Props) => {
   const correctWord = useWordsStore((state) => state.correctWord);
+  const hasDiacritics = useWordsStore((state) => state.hasDiacritics);
 
   const getLetterState = (letter: string, index: number) => {
     if (isWriting || letter === ' ') return 'default';
-    if (correctWord[index] === letter) return 'correct';
+    
+    const compareLetter = hasDiacritics ? letter : normalizeText(letter);
+    const compareCorrectLetter = hasDiacritics ? correctWord[index] : normalizeText(correctWord[index]);
+    const compareWord = hasDiacritics ? word : normalizeText(word);
+    const compareCorrectWord = hasDiacritics ? correctWord : normalizeText(correctWord);
+    
+    if (compareCorrectLetter === compareLetter) return 'correct';
 
     // Count how many of this letter are in correct positions
-    const correctCount = word
+    const correctCount = compareWord
       .split('')
-      .filter((l, i) => l === letter && correctWord[i] === letter).length;
+      .filter((l, i) => l === compareLetter && compareCorrectWord[i] === compareLetter).length;
     // Count total occurrences of this letter in correct word
-    const totalInCorrect = correctWord
+    const totalInCorrect = compareCorrectWord
       .split('')
-      .filter((l) => l === letter).length;
+      .filter((l) => l === compareLetter).length;
     // Count how many of this letter we've seen so far (including current)
-    const seenSoFar = word
+    const seenSoFar = compareWord
       .split('')
       .slice(0, index + 1)
-      .filter((l) => l === letter).length;
+      .filter((l) => l === compareLetter).length;
 
     return seenSoFar <= totalInCorrect - correctCount
       ? 'misplaced'

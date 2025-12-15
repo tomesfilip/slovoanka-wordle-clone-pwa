@@ -77,6 +77,12 @@ const KeyButton = ({
         backgroundColor: bgVarMap[state],
         flex: isBig ? 1.5 : 1,
         opacity: pressed ? 0.5 : 1,
+        height: 50,
+        color: textVarMap[state],
+        fontSize: fontSize,
+        fontWeight: 'bold',
+        textTransform: 'uppercase',
+        lineHeight: '28px',
       }}
       onMouseDown={() => setPressed(true)}
       onMouseUp={() => setPressed(false)}
@@ -86,16 +92,7 @@ const KeyButton = ({
         if (navigator.vibrate) navigator.vibrate(10);
         onClick?.(title.toUpperCase());
       }}>
-      <span
-        style={{
-          color: textVarMap[state],
-          fontSize: fontSize,
-          fontWeight: 'bold',
-          textTransform: 'uppercase',
-          lineHeight: '28px',
-        }}>
-        {title}
-      </span>
+      {title}
     </button>
   );
 };
