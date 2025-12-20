@@ -5,9 +5,9 @@ import GameEndModal from './components/game-end-modal.tsx';
 import WordLine from './components/grid/word-line.tsx';
 import Keyboard from './components/keyboard/keyboard.tsx';
 import SettingsModal from './components/settings-modal.tsx';
+import { useTheme } from './hooks/use-theme.ts';
 import { getCorrectWord } from './lib/getCorrectWord.ts';
 import { useWordsStore } from './stores/wordsStore.ts';
-import { useTheme } from './hooks/use-theme.ts';
 
 const App = () => {
   const [isSettingsOpened, setIsSettingsOpened] = useState(false);
@@ -52,13 +52,12 @@ const App = () => {
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          justifyContent: 'center',
-          height: '100vh',
+          justifyContent: 'space-between',
+          height: '92vh',
           width: '100%',
           padding: '0 16px',
           margin: '0 auto',
           maxWidth: 800,
-          gap: 64,
         }}>
         <div
           style={{

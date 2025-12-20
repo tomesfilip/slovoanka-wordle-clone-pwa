@@ -19,6 +19,9 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  max-height: 100vh;
+  overflow: hidden;
 }
 
 [data-theme='dark'] {
